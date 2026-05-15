@@ -3,22 +3,112 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>회전하는 네모 상자</title>
+  <title>햄버거 메뉴 + 섹션 이동</title>
   <style>
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
     body {
       margin: 0;
+      font-family: sans-serif;
+      background: #f3f4f6;
+      color: #111827;
+    }
+
+    .header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      background: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
+      z-index: 20;
+    }
+
+    .hamburger {
+      width: 40px;
+      height: 40px;
+      border: 0;
+      border-radius: 8px;
+      background: #f3f4f6;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 56px;
+      left: 0;
+      width: 260px;
+      height: calc(100vh - 56px);
+      background: #fff;
+      border-right: 1px solid #e5e7eb;
+      box-shadow: 4px 0 12px rgba(0, 0, 0, 0.08);
+      transform: translateX(-100%);
+      transition: transform 0.25s ease;
+      z-index: 30;
+      padding: 12px;
+    }
+
+    .drawer.open { transform: translateX(0); }
+
+    .drawer a {
+      display: block;
+      margin: 8px 0;
+      padding: 10px;
+      border-radius: 8px;
+      color: #111827;
+      text-decoration: none;
+      background: #f9fafb;
+    }
+
+    .drawer a:hover { background: #eef2ff; }
+
+    .overlay {
+      position: fixed;
+      inset: 56px 0 0 0;
+      background: rgba(17, 24, 39, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 25;
+    }
+
+    .overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    main { padding-top: 56px; }
+
+    section {
+      min-height: 100vh;
+      padding: 32px 16px;
+      scroll-margin-top: 64px;
       display: grid;
       place-items: center;
-      min-height: 100vh;
-      background: #f3f4f6;
-      font-family: sans-serif;
+      text-align: center;
     }
+
+    #home { background: #eef2ff; }
+    #features { background: #ecfeff; }
+    #pricing { background: #f0fdf4; }
+    #contact { background: #fff7ed; }
 
     .box {
       width: 120px;
       height: 120px;
       background: #2563eb;
       animation: spin 6s linear infinite;
+      margin-top: 16px;
     }
 
     @keyframes spin {
@@ -28,19 +118,69 @@
   </style>
 </head>
 <body>
-  <div class="box"></div>
+  <header class="header">
+    <button id="menuBtn" class="hamburger" aria-label="메뉴 열기" aria-expanded="false">☰</button>
+    <strong style="margin-left: 8px;">카테고리 이동 예시</strong>
+  </header>
+
+  <nav id="drawer" class="drawer" aria-label="카테고리 메뉴">
+    <a href="#home">홈</a>
+    <a href="#features">기능</a>
+    <a href="#pricing">요금</a>
+    <a href="#contact">문의</a>
+  </nav>
+  <div id="overlay" class="overlay"></div>
+
+  <main>
+    <section id="home">
+      <div>
+        <h2>홈 섹션</h2>
+        <p>햄버거 버튼 → 카테고리 클릭으로 원하는 섹션으로 이동합니다.</p>
+        <div class="box"></div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div>
+        <h2>기능 섹션</h2>
+        <p>앵커 링크 + smooth scroll로 부드럽게 이동합니다.</p>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <div>
+        <h2>요금 섹션</h2>
+        <p>고정 헤더가 있어도 scroll-margin-top으로 제목이 가려지지 않습니다.</p>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div>
+        <h2>문의 섹션</h2>
+        <p>메뉴를 선택하면 자동으로 드로어가 닫힙니다.</p>
+      </div>
+    </section>
+  </main>
 
   <script>
-    // 필요 시 JavaScript로 속도를 조절할 수 있습니다.
-    // 아래 코드는 CSS 애니메이션 대신 JS로 회전시키는 예시입니다.
-    // const box = document.querySelector('.box');
-    // let angle = 0;
-    // function animate() {
-    //   angle += 0.2; // 값이 작을수록 더 천천히 회전
-    //   box.style.transform = `rotate(${angle}deg)`;
-    //   requestAnimationFrame(animate);
-    // }
-    // animate();
+    const menuBtn = document.getElementById('menuBtn');
+    const drawer = document.getElementById('drawer');
+    const overlay = document.getElementById('overlay');
+    const menuLinks = drawer.querySelectorAll('a');
+
+    function setMenu(open) {
+      drawer.classList.toggle('open', open);
+      overlay.classList.toggle('show', open);
+      menuBtn.setAttribute('aria-expanded', String(open));
+    }
+
+    menuBtn.addEventListener('click', () => {
+      const isOpen = drawer.classList.contains('open');
+      setMenu(!isOpen);
+    });
+
+    overlay.addEventListener('click', () => setMenu(false));
+    menuLinks.forEach(link => link.addEventListener('click', () => setMenu(false)));
   </script>
 </body>
 </html>
